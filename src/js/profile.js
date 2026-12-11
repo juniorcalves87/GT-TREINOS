@@ -1,5 +1,6 @@
 import uiTraining from "./Training/uiTraining.js";
 import { supabase } from "./supabase.js"; // Importação para conectar ao banco
+import { ensureFemaleTrainingProgram, renderFemaleProgramBanner } from "./femaleProgram.js";
 
 // Verifica se o perfil do usuário está completo e mostra alerta se houver campos faltando
 export function checkProfileCompletion() {
@@ -93,6 +94,22 @@ export function initProfileEvents() {
         // Atualiza o LocalStorage para refletir as mudanças no site sem deslogar
         const newUserState = { ...currentUser, ...updates };
         localStorage.setItem("currentUser", JSON.stringify(newUserState));
+
+        // Mantém o programa feminino sincronizado quando o sexo do perfil é alterado.
+        try {
+          if (String(gender || "").toLowerCase() === "feminino") {
+            const programResult = await ensureFemaleTrainingProgram();
+            await uiTraining.renderTrainings();
+            if (programResult.createdRoutines > 0) {
+              uiTraining.showToastTraining("Programa feminino de 5 dias adicionado ao seu perfil! 💪");
+            }
+          } else {
+            renderFemaleProgramBanner(false);
+          }
+        } catch (programError) {
+          console.error("Perfil salvo, mas o programa feminino não pôde ser atualizado:", programError);
+          uiTraining.showToastTraining("Perfil salvo. Não foi possível atualizar as fichas automaticamente; atualize a página para tentar novamente.", "warning");
+        }
 
         uiTraining.showToastTraining("Perfil atualizado com sucesso! ✅");
 
