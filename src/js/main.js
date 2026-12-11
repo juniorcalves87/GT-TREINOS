@@ -10,6 +10,7 @@ import apiLoads from "./Loads/apiLoads.js";
 import { register, login, checkAuth } from "./auth.js";
 import { renderDashboard } from "./dashboard.js";
 import { checkProfileCompletion, initProfileEvents } from "./profile.js";
+import { ensureFemaleTrainingProgram } from "./femaleProgram.js";
 
 // ==========================================================================
 // FUNÇÕES UTILITÁRIAS GLOBAIS
@@ -28,6 +29,30 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Verificações de Autenticação e Perfil
   checkProfileCompletion();
   checkAuth();
+
+  // Carrega automaticamente o programa feminino apenas no perfil feminino.
+  let activeUser = null;
+  try {
+    activeUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+  } catch {
+    activeUser = null;
+  }
+  if (String(activeUser?.gender || "").toLowerCase() === "feminino") {
+    try {
+      const programResult = await ensureFemaleTrainingProgram();
+      if (programResult.createdRoutines > 0) {
+        uiTraining.showToastTraining(
+          "Programa feminino de 5 dias adicionado ao seu perfil! 💪"
+        );
+      }
+    } catch (programError) {
+      console.error("Não foi possível carregar o programa feminino:", programError);
+      uiTraining.showToastTraining(
+        "Não foi possível carregar todas as fichas femininas. Atualize a página para tentar novamente.",
+        "warning"
+      );
+    }
+  }
 
   // Renderização Inicial
   await uiTraining.renderTrainings();
