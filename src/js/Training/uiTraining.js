@@ -560,9 +560,10 @@ const uiTraining = {
         ? training.exercises
         : [];
 
-      const fullExercises = allExercises.filter((exercise) => {
-        return trainingExIds.some((id) => String(id) === String(exercise.id));
-      });
+      // Preserva a ordem dos exercícios definida na ficha, inclusive nas fichas pré-montadas.
+      const fullExercises = trainingExIds
+        .map((id) => allExercises.find((exercise) => String(id) === String(exercise.id)))
+        .filter(Boolean);
 
       const trainingPart = document.querySelector(".active-exercises-list");
       trainingPart.innerHTML = "";
